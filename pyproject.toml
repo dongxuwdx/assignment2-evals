@@ -22,8 +22,8 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-# Only the pinned Harbor agent is importable; the rest is task definitions.
-only-include = ["pinned_agent.py"]
+# Include both the course agent and the local development agent.
+only-include = ["pinned_agent.py", "codex_agent.py"]
 
 [tool.uv]
 # litellm 1.106.x crashes on import without `mcp`; every litellm release caps

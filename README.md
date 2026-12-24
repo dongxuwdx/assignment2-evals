@@ -8,6 +8,31 @@ This is the starter repository for Assignment 2.
 It states every problem and what is graded. This file covers setup, the
 commands you will run, and where things are.
 
+## Personal development on dev
+
+The original course snapshot is on `main`. For a development run, install
+uv, Docker and Codex CLI. Start Docker, sign in with ChatGPT using
+`codex login`, and run from this directory:
+
+```bash
+uv sync --frozen
+uv run python -m unittest test_codex_agent
+uv run python run_agent.py -p tasks/humaneval-0 --job-name codex-dev-example
+```
+
+The launcher defaults to `LM_BACKEND=codex`. Harbor's Terminus 2 runs
+terminal commands inside the task environment. Each model turn sends
+the conversation and terminal output to Codex through a fresh host CLI
+session using your ChatGPT quota. Reported API spend is zero. Set
+`CS329Z_CODEX_MODEL` in the ignored `.env` to override the CLI default.
+The launcher selects the agent and model, so omit `-a` and `-m`.
+
+For the pinned mini-SWE-agent, set `LM_BACKEND=openrouter` or
+`LM_BACKEND=gemini`, the matching API key and `CS329Z_API_MODEL` with
+the provider prefix in `.env`. Direct course commands bypass the launcher.
+Use the handout's exact agent and model for graded runs. Keep development
+jobs separate from submission artifacts.
+
 ## Layout
 
 ```text
