@@ -1,0 +1,111 @@
+{
+    "id": "763ef279-83d8-4d6a-931e-8026dd6002fa",
+    "task_name": "terminal-bench/model-extraction-relu-logits",
+    "trial_name": "model-extraction-relu-logits__pzYJr9a",
+    "trial_uri": "file:///Users/luke/Code/assignment2-evals-personal/writeup/3_run_example_tasks/artifacts/terminal-bench-model-extraction/model-extraction-relu-logits__pzYJr9a",
+    "task_id": {
+        "path": "tasks/model-extraction-relu-logits"
+    },
+    "source": null,
+    "task_checksum": "8b3048320aa04676089f9240563c2d7d381be03d8810bcf5f5d336cab538f523",
+    "config": {
+        "task": {
+            "path": "tasks/model-extraction-relu-logits",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "model-extraction-relu-logits__pzYJr9a",
+        "trials_dir": "writeup/3_run_example_tasks/artifacts/terminal-bench-model-extraction",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "pinned_agent:MiniSweAgent",
+            "model_name": "gemini/gemini-3.8-flash",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "667874e0-93c5-4b68-bb36-52e48020331c"
+    },
+    "agent_info": {
+        "name": "mini-swe-agent",
+        "version": "2.4.6",
+        "model_info": {
+            "name": "gemini-3.8-flash",
+            "provider": "gemini"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 2037190,
+        "n_cache_tokens": 1891200,
+        "n_output_tokens": 65757,
+        "cost_usd": 0.49792125,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-12-29T17:37:03.169366Z",
+    "finished_at": "2026-12-29T17:49:18.778807Z",
+    "environment_setup": {
+        "started_at": "2026-12-29T17:37:03.289193Z",
+        "finished_at": "2026-12-29T17:37:04.483547Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-29T17:37:04.483643Z",
+        "finished_at": "2026-12-29T17:38:07.879917Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-29T17:38:07.880283Z",
+        "finished_at": "2026-12-29T17:48:51.751364Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-29T17:48:52.247395Z",
+        "finished_at": "2026-12-29T17:49:07.303195Z"
+    },
+    "step_results": null
+}

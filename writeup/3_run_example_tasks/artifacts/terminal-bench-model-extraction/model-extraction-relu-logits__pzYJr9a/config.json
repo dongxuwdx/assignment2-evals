@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/model-extraction-relu-logits"
+    },
+    "trial_name": "model-extraction-relu-logits__pzYJr9a",
+    "trials_dir": "writeup/3_run_example_tasks/artifacts/terminal-bench-model-extraction",
+    "agent": {
+        "import_path": "pinned_agent:MiniSweAgent",
+        "model_name": "gemini/gemini-3.8-flash"
+    },
+    "job_id": "667874e0-93c5-4b68-bb36-52e48020331c"
+}
