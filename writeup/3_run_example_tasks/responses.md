@@ -56,25 +56,23 @@
 
 1. Summarize the agent's approach. What information did it gather, and what solution strategy did it pursue?
 
-   <!-- Your response here. -->
+   The agent read `forward.py`, checked the available packages, and confirmed that it could estimate gradients with finite differences. It then searched along random lines with recursive bisection for points where the slope changes, each marking a neuron switching on or off. The difference between the gradients on the two sides of such a point gives that neuron's weight direction. Finally, it filtered out spurious results, tested the method on random networks of different sizes, and wrote `/app/steal.py`.
 
 2. Identify one point where the agent made meaningful progress and one point where its approach broke down or became unproductive.
 
-   <!-- Your response here. -->
+   Meaningful progress came at step 13, where the agent verified that the difference between the gradients on the two sides of a neuron's switching point matches that neuron's weights, with a relative error of about 1e-9. This confirmed that the whole approach could work. The approach broke down at steps 17–19, when its search for switching points returned zero results. At step 20 it printed intermediate values and saw that the function was clearly not linear along the line, so the bug was in its search code; after switching to a recursive slope comparison at step 21, it found the points.
 
 3. What evidence does the verifier provide beyond the scalar reward? Does it capture partial progress on this task?
 
-   <!-- Your response here. -->
+   The verifier log reports `Failed to match rows: [2]`, which shows that row 2 was not recovered and, because the test checks all 30 rows before failing, that the other 29 were matched. The reward does not capture this: 29 of 30 rows and no rows at all both score 0.0. This is reasonable in that the task asks for the whole weight matrix, but it hides most of the agent's effort and progress. A continuous reward, such as the fraction of matched rows, would show the difference.
 
 4. How did the open-ended terminal environment affect the agent's ability to plan, test its assumptions, and recover from mistakes?
 
-   <!-- Your response here. -->
+   The open terminal let the agent plan its own method, test ideas quickly, and recover from errors, for example by fixing its search code (steps 20–21) and switching to plain NumPy when SciPy was missing (steps 44–45). The same freedom let it spend many steps testing on networks it built itself (steps 34–49). It also allowed shortcuts: the agent searched the filesystem for `stolen_A1` (step 14) and checked its work against the true weights in `forward.py`, although its final script used only queries. Its self-test reported `PERFECT MATCH!`, but the verifier swapped in a different network and the reward was 0.0, so passing one's own tests did not guarantee success.
 
 ## 3.4 Analyzing Agent Trajectories
 
 **Problem 7 (`analyze-trajectories`)**
-
-Answer **three** of the seven questions below and **delete the other four**. For each question you answer, save the figure as a PNG in `writeup/3_run_example_tasks/` using the filename shown, then explain in 2–3 sentences what you measured, how you computed it, and what you conclude.
 
 ### `effort-distribution.png`
 
@@ -82,7 +80,7 @@ How did the agent distribute its effort across activities such as inspecting fil
 
 ![](effort-distribution.png)
 
-<!-- Your response here. -->
+I classified each bash call by its command as inspecting, running code, editing files, or submitting, and compared each activity's share per task. SWE-bench spent the most on inspecting (64%) because the agent had to understand the repository and what a change might affect, while Terminal-Bench spent the most on running code (78%) because it had to experiment repeatedly, with some detours, to find a method that worked. Edits were a small share everywhere (at most 7%), showing that the agent investigated and tested before changing files.
 
 ### `bash-command-usage.png`
 
@@ -90,31 +88,7 @@ How did the agent distribute its effort across activities such as inspecting fil
 
 ![](bash-command-usage.png)
 
-<!-- Your response here. -->
-
-### `exploration-to-implementation.png`
-
-At what points did each agent appear to transition from exploring the task to implementing a solution? Define how your visualization identifies that transition.
-
-![](exploration-to-implementation.png)
-
-<!-- Your response here. -->
-
-### `repeated-effort.png`
-
-Where did the agent repeat commands, revisit earlier hypotheses, or otherwise spend effort without making clear progress?
-
-![](repeated-effort.png)
-
-<!-- Your response here. -->
-
-### `context-consulted.png`
-
-How did the amount and type of repository or environment context consulted by the agent differ across tasks?
-
-![](context-consulted.png)
-
-<!-- Your response here. -->
+I counted the first program of every bash call in the three trajectories (14, 44, and 54 calls). SWE-bench used `git` as often as `python` (15 each) because the agent had to search the repository, read its history, and check its diff. Terminal-Bench was dominated by `python` (43 calls), since solving it meant running many numerical experiments, which suggests that the command mix follows what each task demands.
 
 ### `failure-recovery.png`
 
@@ -122,12 +96,4 @@ What patterns of failure and recovery appear in the trajectories? For example, w
 
 ![](failure-recovery.png)
 
-<!-- Your response here. -->
-
-### `custom-analysis.png`
-
-Choose another measurable property of the trajectories that you believe reveals something important about agent behavior. Explain why you selected it.
-
-![](custom-analysis.png)
-
-<!-- Your response here. -->
+I marked a call as an error if it exited non-zero or timed out, and hand-labelled as wrong results the calls that exited normally but returned an incorrect answer (steps 17, 19, 30, and 32 of Terminal-Bench). After a failure, the agent usually investigated the cause and then tried a different approach, such as switching to the right conda environment or rewriting its search code. Wrong results are harder to handle because no error message points to them: the agent must already know what a correct result should look like in order to notice the problem.
