@@ -6,29 +6,29 @@
 
 1. Which files are available to the agent while it works, and which files become available only during verification? Why does this separation matter?
 
-   <!-- Your response here. -->
+   While working, the agent can see the instruction and the starter file `/app/humaneval_0.py`. The test files, `test.sh` and `test_outputs.py`, are added to the container only during verification, and the reference solution is used only by the oracle. This separation matters because an agent that could see the tests could cheat, for example by hard-coding the expected outputs. The reward would then no longer show whether the agent can actually solve the task.
 
 2. Run `uv run harbor run --help`. Name two agent scaffolds other than `oracle` and two environment backends other than Docker. What distinct role does each category play?
 
-   <!-- Your response here. -->
+   Two agent scaffolds other than `oracle` are `claude-code` and `codex`, and two environment backends other than Docker are `e2b` and `gke`. The agent is the one that solves the task, and it can also be a custom agent loaded by its import path (`module.path:ClassName`). The environment backend provides the place where the task is carried out. The task stays separate from both: it is like the exam paper, while the agent is the test taker and the environment is the exam room.
 
 3. Trace the verification process after the agent finishes: which file does Harbor execute, where do the private tests come from, and how is the final reward communicated back to Harbor?
 
-   <!-- Your response here. -->
+   After the agent finishes, Harbor executes `test.sh`, which runs `test_outputs.py`. The private tests come from the task's own `tests/` directory, written by the task author, and Harbor copies them into `/tests/` in the container only for verification. If the tests pass, `test.sh` writes `1` to `/logs/verifier/reward.txt`, and otherwise it writes `0`. Harbor reads this file to get the reward, and then computes summary statistics such as the mean across trials.
 
 **Problem 4 (`run-example-agent`)**
 
 1. Summarize the agent's approach. Which files and commands did it use?
 
-   <!-- Your response here. -->
+   The agent first read `/app/humaneval_0.py` with `cat` and explored the environment with `ls`, `pip list`, `git status`, and `find`. Before editing, it tried a sort-then-compare-neighbors solution with assertions in `python3 -c` and ran `python3 -m doctest` on the starter file. At step 10 it wrote that solution into `/app/humaneval_0.py` with a `cat <<'EOF'` heredoc. It then checked the result with doctests and extra edge cases, removed `__pycache__` with `rm`, and signaled completion with `echo`.
 
 2. Identify one decision in the trajectory that helped or hurt the final result. Cite the relevant step.
 
-   <!-- Your response here. -->
+   A helpful decision was at step 12, where the agent tested corner cases such as an empty list, a single element, negative numbers, and a difference exactly equal to the threshold. Regular cases show that the code works on typical inputs, while corner cases check whether it is robust. For example, `has_close_elements([1.0, 2.0], 1.0)` must return `False`, which would catch a mistaken use of `<=` instead of `<`. All checks passed, so the agent submitted with better evidence that its solution was correct.
 
 3. Did the verifier reward accurately reflect the quality of the agent's solution? Why or why not?
 
-   <!-- Your response here. -->
+   Only partly: the reward of 1.0 shows that the code returns correct results on the tests, but not whether the code is well written or robust. The agent's sort-then-compare-neighbors solution is correct and runs in O(n log n), faster than the O(n²) reference solution, yet the binary reward cannot tell the two apart. Also, at step 6 the agent wrote the same seven assertions as the hidden tests, in the same order, without having access to the test files. This suggests it had seen HumanEval during training, so the score may overstate its ability to solve new problems.
 
 ## 3.2 Task 2: SWE-bench Verified
 
