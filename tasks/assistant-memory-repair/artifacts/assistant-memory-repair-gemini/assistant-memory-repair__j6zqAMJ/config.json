@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks/assistant-memory-repair"
+    },
+    "trial_name": "assistant-memory-repair__j6zqAMJ",
+    "trials_dir": "tasks/assistant-memory-repair/artifacts/assistant-memory-repair-gemini",
+    "agent": {
+        "import_path": "pinned_agent:MiniSweAgent",
+        "model_name": "gemini/gemini-3.8-flash"
+    },
+    "job_id": "f7c097ca-b96b-48a4-8d90-877fafca3b5a"
+}
