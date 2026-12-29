@@ -1,0 +1,23 @@
+schema_version = "1.3"
+artifacts = []
+
+[task]
+name = "cs329z/assistant-memory-repair"
+description = "Repair an employee assistant's memory store so it stays correct under corrections, duplicates, reordering, and crashes."
+keywords = ["python", "debugging", "crash-consistency", "idempotency"]
+
+[metadata]
+difficulty = "medium"
+category = "debugging"
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []

@@ -1,0 +1,8 @@
+{
+    "task": {
+        "path": "tasks/assistant-memory-repair"
+    },
+    "trial_name": "assistant-memory-repair__UbUnSFg",
+    "trials_dir": "tasks/assistant-memory-repair/artifacts/assistant-memory-repair-oracle",
+    "job_id": "d57ad1c9-efec-4495-950c-e0be0b28c196"
+}

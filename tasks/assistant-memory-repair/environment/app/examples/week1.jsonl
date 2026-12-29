@@ -1,0 +1,5 @@
+{"event_id":"a1","type":"set","employee":"E1042","key":"team","value":"Platform","version":1}
+{"event_id":"a2","type":"set","employee":"E1042","key":"team","value":"Firmware","version":2}
+{"event_id":"a3","type":"add","employee":"E1042","key":"travel","amount_cents":12500}
+{"event_id":"a1","type":"set","employee":"E1042","key":"team","value":"Platform","version":1}
+{"event_id":"a3","type":"add","employee":"E1042","key":"travel","amount_cents":12500}
