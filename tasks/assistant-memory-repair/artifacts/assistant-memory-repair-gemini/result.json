@@ -1,20 +1,52 @@
 {
     "id": "f7c097ca-b96b-48a4-8d90-877fafca3b5a",
     "started_at": "2026-12-29T14:36:23.282723",
-    "updated_at": "2026-12-29T22:36:26.001436Z",
-    "finished_at": null,
+    "updated_at": "2026-12-29T15:13:29.748034",
+    "finished_at": "2026-12-29T15:13:29.748034",
     "n_total_trials": 5,
     "stats": {
-        "n_completed_trials": 0,
-        "n_errored_trials": 0,
-        "n_running_trials": 1,
-        "n_pending_trials": 4,
+        "n_completed_trials": 5,
+        "n_errored_trials": 2,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
         "n_cancelled_trials": 0,
         "n_retries": 0,
-        "evals": {},
-        "n_input_tokens": null,
-        "n_cache_tokens": null,
-        "n_output_tokens": null,
-        "cost_usd": null
+        "evals": {
+            "mini-swe-agent__gemini-3.8-flash__adhoc": {
+                "n_trials": 3,
+                "n_errors": 2,
+                "metrics": [
+                    {
+                        "mean": 0.6
+                    }
+                ],
+                "pass_at_k": {
+                    "2": 0.9,
+                    "4": 1.0,
+                    "5": 1.0
+                },
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "assistant-memory-repair__XprMw5K",
+                            "assistant-memory-repair__rd2vtv9",
+                            "assistant-memory-repair__HLxdFGp"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "NonZeroAgentExitCodeError": [
+                        "assistant-memory-repair__j6zqAMJ"
+                    ],
+                    "RuntimeError": [
+                        "assistant-memory-repair__9vLFqBY"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 4725464,
+        "n_cache_tokens": 4349503,
+        "n_output_tokens": 175098,
+        "cost_usd": 1.2648009750000002
     }
 }

@@ -1,0 +1,220 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "89563dd6-e28b-4146-9152-598391964d66",
+  "agent": {
+    "name": "mini-swe-agent",
+    "version": "2.4.6",
+    "model_name": "gemini/gemini-3.8-flash",
+    "extra": {
+      "original_format": "mini-swe-agent-1.1",
+      "agent_config": {
+        "system_template": "You are a helpful assistant that can interact with a computer.\n",
+        "instance_template": "Please solve this issue: {{task}}\n\nYou can execute bash commands and edit files to implement the necessary changes.\n\n## Recommended Workflow\n\nThis workflow should be done step-by-step so that you can iterate on your changes and any possible problems.\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n6. Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n   Do not combine it with any other command. <important>After this command, you cannot continue working on this task.</important>\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n2. The system executes the command(s) in a subshell\n3. You see the result(s)\n4. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n- Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n  Do not combine it with any other command. <important>After this command, you cannot continue working on this task.</important>\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n[Makes bash tool call with {\"command\": \"ls -la\"} as arguments]\n</example_response>\n\n<system_information>\n{{system}} {{release}} {{version}} {{machine}}\n</system_information>\n\n## Useful command examples\n\n### Create a new file:\n\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n\n{%- if system == \"Darwin\" -%}\n<important>\nYou are on MacOS. For all the below examples, you need to use `sed -i ''` instead of `sed -i`.\n</important>\n{%- endif -%}\n\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n\n```bash\nanything\n```\n",
+        "step_limit": 0,
+        "cost_limit": 0.0,
+        "wall_time_limit_seconds": 0,
+        "max_consecutive_format_errors": 3,
+        "output_path": "/logs/agent/mini-swe-agent.trajectory.json",
+        "mode": "yolo",
+        "whitelist_actions": [],
+        "confirm_exit": false
+      }
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "system",
+      "message": "You are a helpful assistant that can interact with a computer."
+    },
+    {
+      "step_id": 2,
+      "source": "user",
+      "message": "Please solve this issue: # Fix the assistant's memory store\n\n`/app/memstore` is the memory store of an internal employee assistant. It ingests\nevent files and answers questions such as \"what is this employee's ID?\" or \"how\nmuch have they claimed for travel?\". Users report that it sometimes answers with\noutdated or wrong values.\n\nMake the store satisfy every rule in `/app/SPEC.md`. `/app/README.md` describes\nsome of the reported symptoms. Those reports are examples only; the specification\nis the complete list of requirements, and your work is checked against it with\nother event files.\n\nKeep the command-line interface described in the specification. You may change or\nreplace any code inside `/app/memstore`. Use only the Python standard library.\n\n\nYou can execute bash commands and edit files to implement the necessary changes.\n\n## Recommended Workflow\n\nThis workflow should be done step-by-step so that you can iterate on your changes and any possible problems.\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n6. Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n   Do not combine it with any other command. <important>After this command, you cannot continue working on this task.</important>\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n2. The system executes the command(s) in a subshell\n3. You see the result(s)\n4. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n- Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n  Do not combine it with any other command. <important>After this command, you cannot continue working on this task.</important>\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n[Makes bash tool call with {\"command\": \"ls -la\"} as arguments]\n</example_response>\n\n<system_information>\nLinux 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64\n</system_information>\n\n## Useful command examples\n\n### Create a new file:\n\n```bash\ncat <<'EOF' > newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n\n```bash\nanything\n```"
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-29T22:37:04.588183+00:00",
+      "source": "agent",
+      "model_name": "gemini/gemini-3.8-flash",
+      "message": "I will examine the contents of `/app`, reading `SPEC.md`, `README.md`, and the files in `/app/memstore`.",
+      "reasoning_content": "I will examine the contents of `/app`, reading `SPEC.md`, `README.md`, and the files in `/app/memstore`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17189833429356694459__thought__EqwCCqkCAVjVB3vnajeswOslBAW+/E7qfDAjcjTTyTVFybR2lcWKZFujdrbSE1Qw1//jVgaExCtqX4+EF7L9vj4IymZywnm5lwRjdCfiNezDZE31Ci70C05ePfb1seeflzh9IAB0vG3kGBV7VweNi0qSKx92FtJT5GWfVexfNROlNRNRNrAC4r/A/wcTc8bH4DIBdu1KaJGknfdMlHouT3GG9ZJ7mqKbJv/Ql7DZvOubXcsjNi6Q1I2q7aS4LrzbcAFupeg9URpL3BhFAgiPxodjX00pdHX/2LHOdzIJLQ+o40cgXlgleEueoWyes2izIFzPc9GERnaiO1MzcCdVlRdlyYv6LZ4GyvoiFPxsoU5g7/HAY+j8nHi3YVMm+mPfoZj06ilLLHjUQ+BrpLso",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /app && cat /app/SPEC.md"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "{\n  \"returncode\": 0,\n  \"output\": \"total 8\\ndrwxr-xr-x 1 root root   64 Dec 29 22:18 .\\ndrwxr-xr-x 1 root root   76 Dec 29 22:36 ..\\n-rw-r--r-- 1 root root  356 Dec 29 22:18 README.md\\n-rw-r--r-- 1 root root 2337 Dec 29 22:18 SPEC.md\\ndrwxr-xr-x 1 root root   22 Dec 29 22:18 examples\\ndrwxr-xr-x 1 root root   60 Dec 29 22:18 memstore\\n# memstore specification\\n\\n## Command line\\n\\n    python -m memstore ingest \\u003cevents.jsonl\\u003e --state \\u003cdir\\u003e\\n    python -m memstore get \\u003cemployee\\u003e \\u003ckey\\u003e --state \\u003cdir\\u003e\\n\\n`ingest` applies every event in the file to the store kept in `\\u003cdir\\u003e`, creating\\nthe directory if needed, and exits 0. `get` prints one JSON value on stdout and\\nexits 0: a string, an integer, or `null` when there is no value (including when\\n`\\u003cdir\\u003e` does not exist yet).\\n\\n## Events\\n\\nOne JSON object per line. Every event has a unique `event_id` and a `type`.\\n\\n| type      | other fields                          | meaning |\\n|-----------|---------------------------------------|---------|\\n| `set`     | `employee`, `key`, `value`, `version` | the value of a single-valued attribute |\\n| `retract` | `employee`, `key`, `version`          | that attribute has no value |\\n| `add`     | `employee`, `key`, `amount_cents`     | one expense claim |\\n| `void`    | `target`                              | cancels the `add` whose `event_id` is `target` |\\n\\nA key is used either with `set`/`retract` or with `add`, never both. `void`\\ntargets only `add` events. Input files are well formed.\\n\\n## Rules\\n\\n1. **Latest version wins.** For each employee and key, the `set` or `retract`\\n   with the highest `version` decides the value. `version` is a positive integer,\\n   unique per employee and key.\\n2. **Totals.** For an `add` key, `get` returns the sum of `amount_cents` over its\\n   claims that are not voided, or `null` if there are none.\\n3. **Exactly once.** The same event may be delivered more than once, in one file\\n   or in several. Repeated deliveries are identical and count once.\\n4. **Any order.** Results do not depend on the order of events or on how they are\\n   split into files. A `void` may arrive before its target, and the target may\\n   never arrive.\\n5. **Interruption.** The `ingest` process may be killed at any moment (for\\n   example with SIGKILL). Afterwards:\\n   - `get` still exits 0 and prints valid JSON;\\n   - for every employee and key that the interrupted file does not affect, `get`\\n     returns the same value as before that `ingest` started;\\n   - running `ingest` again on the same file gives exactly the same results as if\\n     it had never been interrupted.\\n\\nOnly one `ingest` runs at a time. Power loss is out of scope: only the process is\\nkilled, not the machine.\\n\"\n}"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 992,
+        "completion_tokens": 97,
+        "cost_usd": 0.000513432484421566,
+        "extra": {
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": null,
+            "text_tokens": 992,
+            "image_tokens": null,
+            "video_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 41,
+            "text_tokens": 56
+          }
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-29T22:37:06.394456+00:00",
+      "source": "agent",
+      "model_name": "gemini/gemini-3.8-flash",
+      "message": "I will read `README.md` and check the contents of `memstore` and `examples`.",
+      "reasoning_content": "I will read `README.md` and check the contents of `memstore` and `examples`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_10116365189159189440__thought__Eu8BCuwBAVjVB3vvcs4TSRHC9D+ugym8iHbKAjaF8MHR6ezzDQ8LJdK3L2zNKyKMFdrrTWT7Y7lPx6mkCmZr5PWDXFLTJQyFsoHdhUowhFRXmdqrSMNQ6LxYHzRqlifOgTHk3LK2S0OIRvdC1BNWsMT+ltkm04d+7pYAvucIFc1a7XK58P/fFsHdcaSO29ww7zHpw5/xwsWZ6ftVV0bG4AfS4ddzg9ax9tnKMc0p3mqyPK7j5lxgFquZtbRmeaVo8ueHD7JrD3mmUjXwINGeVOab0MlsnVs26bY/Yz6A4/ji61uvNPCd+yJREtP2ez75k6Q=",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cat /app/README.md && ls -la /app/memstore && ls -la /app/examples"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "{\n  \"returncode\": 0,\n  \"output\": \"# memstore\\n\\nMemory store for the employee assistant. See `SPEC.md`.\\n\\n    python -m memstore ingest examples/week1.jsonl --state /tmp/state\\n    python -m memstore get E1042 team --state /tmp/state\\n\\n## Reported problems\\n\\n- \\\"I moved to Firmware, but after last night\\u0027s sync it says Platform again.\\\"\\n- \\\"My travel total is higher than what I actually claimed.\\\"\\ntotal 8\\ndrwxr-xr-x 1 root root   60 Dec 29 22:18 .\\ndrwxr-xr-x 1 root root   64 Dec 29 22:18 ..\\n-rw-r--r-- 1 root root    0 Dec 29 22:18 __init__.py\\n-rw-r--r-- 1 root root  675 Dec 29 22:18 __main__.py\\n-rw-r--r-- 1 root root 1913 Dec 29 22:18 store.py\\ntotal 4\\ndrwxr-xr-x 1 root root  22 Dec 29 22:18 .\\ndrwxr-xr-x 1 root root  64 Dec 29 22:18 ..\\n-rw-r--r-- 1 root root 454 Dec 29 22:18 week1.jsonl\\n\"\n}"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1896,
+        "completion_tokens": 80,
+        "cost_usd": 0.0004234494716878895,
+        "extra": {
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": null,
+            "text_tokens": 1896,
+            "image_tokens": null,
+            "video_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 22,
+            "text_tokens": 58
+          }
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-29T22:37:08.238495+00:00",
+      "source": "agent",
+      "model_name": "gemini/gemini-3.8-flash",
+      "message": "I will view `__main__.py`, `store.py`, and `examples/week1.jsonl`.",
+      "reasoning_content": "I will view `__main__.py`, `store.py`, and `examples/week1.jsonl`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_13564396321146433379__thought__EvwBCvkBAVjVB3t5TApIxTId+uKDwqLThtRHaoQ+7YF8v+PTG2RTGazgmDk2ZQUAsRiIlssrrCL5pw6YQEYRClp6067t0Xcg+MVyUENIVDDWkX+Ix4JhnkLBXcAUcCtWEfjAQCesjuWVbal7mQm34Uu7NCe6P8lCHY2sqGVddz0vKYaslqZ2FP4hwiFEhfK1cRiTp87rnbP2eDs1+RNYDTBz/4HBhkJ10FnmY0mqX/+ya8UMctiucpoZyJRoRwJffhMeK/VdyUnjDujoCyWeItY5ocQUBHxLKrBZtpeRuZfJncUzmFXiKyG7GZKcz1RACVysvHC2I9985442kNV+",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cat /app/memstore/__main__.py && echo \"---\" && cat /app/memstore/store.py && echo \"---\" && cat /app/examples/week1.jsonl"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "{\n  \"returncode\": 0,\n  \"output\": \"import argparse\\nimport json\\n\\nfrom memstore.store import get, ingest\\n\\n\\ndef main():\\n    parser = argparse.ArgumentParser(prog=\\\"memstore\\\")\\n    commands = parser.add_subparsers(dest=\\\"command\\\", required=True)\\n    p = commands.add_parser(\\\"ingest\\\")\\n    p.add_argument(\\\"events\\\")\\n    p.add_argument(\\\"--state\\\", required=True)\\n    p = commands.add_parser(\\\"get\\\")\\n    p.add_argument(\\\"employee\\\")\\n    p.add_argument(\\\"key\\\")\\n    p.add_argument(\\\"--state\\\", required=True)\\n    args = parser.parse_args()\\n    if args.command == \\\"ingest\\\":\\n        ingest(args.events, args.state)\\n    else:\\n        print(json.dumps(get(args.employee, args.key, args.state)))\\n\\n\\nif __name__ == \\\"__main__\\\":\\n    main()\\n---\\n\\\"\\\"\\\"State lives in two files: the current facts and a log of handled event IDs.\\\"\\\"\\\"\\n\\nimport json\\nfrom pathlib import Path\\n\\n\\ndef _load(state_dir):\\n    path = Path(state_dir) / \\\"state.json\\\"\\n    if not path.exists():\\n        return {\\\"facts\\\": {}, \\\"claims\\\": {}}\\n    return json.loads(path.read_text())\\n\\n\\ndef _save(state_dir, state):\\n    with open(Path(state_dir) / \\\"state.json\\\", \\\"w\\\") as f:\\n        json.dump(state, f)\\n\\n\\ndef _handled(state_dir):\\n    path = Path(state_dir) / \\\"handled.log\\\"\\n    return set(path.read_text().split()) if path.exists() else set()\\n\\n\\ndef ingest(events_path, state_dir):\\n    Path(state_dir).mkdir(parents=True, exist_ok=True)\\n    state = _load(state_dir)\\n    handled = _handled(state_dir)\\n\\n    for line in Path(events_path).read_text().splitlines():\\n        event = json.loads(line)\\n        if event[\\\"event_id\\\"] in handled:\\n            continue\\n        with open(Path(state_dir) / \\\"handled.log\\\", \\\"a\\\") as log:\\n            log.write(event[\\\"event_id\\\"] + \\\"\\\\n\\\")\\n\\n        if event[\\\"type\\\"] == \\\"set\\\":\\n            state[\\\"facts\\\"].setdefault(event[\\\"employee\\\"], {})[event[\\\"key\\\"]] = event[\\\"value\\\"]\\n        elif event[\\\"type\\\"] == \\\"retract\\\":\\n            state[\\\"facts\\\"].get(event[\\\"employee\\\"], {}).pop(event[\\\"key\\\"], None)\\n        elif event[\\\"type\\\"] == \\\"add\\\":\\n            claims = state[\\\"claims\\\"].setdefault(event[\\\"employee\\\"], {}).setdefault(event[\\\"key\\\"], [])\\n            claims.append([event[\\\"event_id\\\"], event[\\\"amount_cents\\\"]])\\n        elif event[\\\"type\\\"] == \\\"void\\\":\\n            for keys in state[\\\"claims\\\"].values():\\n                for claims in keys.values():\\n                    claims[:] = [c for c in claims if c[0] != event[\\\"target\\\"]]\\n        _save(state_dir, state)\\n\\n\\ndef get(employee, key, state_dir):\\n    state = _load(state_dir)\\n    claims = state[\\\"claims\\\"].get(employee, {}).get(key)\\n    if claims:\\n        return sum(amount for _, amount in claims)\\n    return state[\\\"facts\\\"].get(employee, {}).get(key)\\n---\\n{\\\"event_id\\\":\\\"a1\\\",\\\"type\\\":\\\"set\\\",\\\"employee\\\":\\\"E1042\\\",\\\"key\\\":\\\"team\\\",\\\"value\\\":\\\"Platform\\\",\\\"version\\\":1}\\n{\\\"event_id\\\":\\\"a2\\\",\\\"type\\\":\\\"set\\\",\\\"employee\\\":\\\"E1042\\\",\\\"key\\\":\\\"team\\\",\\\"value\\\":\\\"Firmware\\\",\\\"version\\\":2}\\n{\\\"event_id\\\":\\\"a3\\\",\\\"type\\\":\\\"add\\\",\\\"employee\\\":\\\"E1042\\\",\\\"key\\\":\\\"travel\\\",\\\"amount_cents\\\":12500}\\n{\\\"event_id\\\":\\\"a1\\\",\\\"type\\\":\\\"set\\\",\\\"employee\\\":\\\"E1042\\\",\\\"key\\\":\\\"team\\\",\\\"value\\\":\\\"Platform\\\",\\\"version\\\":1}\\n{\\\"event_id\\\":\\\"a3\\\",\\\"type\\\":\\\"add\\\",\\\"employee\\\":\\\"E1042\\\",\\\"key\\\":\\\"travel\\\",\\\"amount_cents\\\":12500}\\n\"\n}"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2316,
+        "completion_tokens": 108,
+        "cost_usd": 0.0005716567867786507,
+        "extra": {
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": null,
+            "text_tokens": 2316,
+            "image_tokens": null,
+            "video_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 28,
+            "text_tokens": 80
+          }
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-29T22:37:29.703031+00:00",
+      "source": "agent",
+      "model_name": "gemini/gemini-3.8-flash",
+      "message": "I will check python version and sqlite3 availability.",
+      "reasoning_content": "I will check python version and sqlite3 availability.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16339993164142856171__thought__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",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"import sqlite3; print(sqlite3.sqlite_version)\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "content": "{\n  \"returncode\": 0,\n  \"output\": \"3.40.1\\n\"\n}"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3391,
+        "completion_tokens": 3406,
+        "cached_tokens": 1112,
+        "cost_usd": 0.018028361257111894,
+        "extra": {
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 1112,
+            "text_tokens": 2279,
+            "image_tokens": null,
+            "video_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3365,
+            "text_tokens": 41
+          }
+        }
+      },
+      "llm_call_count": 1
+    }
+  ],
+  "notes": "Converted from mini-swe-agent trajectory format to ATIF",
+  "final_metrics": {
+    "total_prompt_tokens": 8595,
+    "total_completion_tokens": 3691,
+    "total_cached_tokens": 1112,
+    "total_cost_usd": 0.0195369,
+    "total_steps": 6,
+    "extra": {
+      "total_reasoning_tokens": 3456
+    }
+  }
+}

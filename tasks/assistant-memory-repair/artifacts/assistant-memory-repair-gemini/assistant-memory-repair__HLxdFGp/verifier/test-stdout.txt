@@ -1,0 +1,7 @@
+PASS test_empty_state
+PASS test_in_order
+PASS test_versions_and_order
+PASS test_duplicates
+PASS test_voids
+PASS test_interruption
+6/6 categories passed
