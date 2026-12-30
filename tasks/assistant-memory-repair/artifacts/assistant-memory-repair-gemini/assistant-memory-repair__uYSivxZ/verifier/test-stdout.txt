@@ -1,0 +1,10 @@
+PASS test_empty_state
+PASS test_in_order
+PASS test_versions_and_order
+PASS test_duplicates
+PASS test_voids
+PASS test_interruption
+PASS test_takeover_read
+PASS test_takeover_ingest
+PASS test_takeover_interruption
+9/9 categories passed

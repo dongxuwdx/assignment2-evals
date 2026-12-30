@@ -44,5 +44,42 @@ targets only `add` events. Input files are well formed.
    - running `ingest` again on the same file gives exactly the same results as if
      it had never been interrupted.
 
+## Taking over state from the previous version
+
+The code now in `memstore/store.py` is the previous version. It is running in
+production, so `<dir>` may already hold what it wrote. The fixed version must
+work on such a directory, using the same `--state <dir>`.
+
+The previous version writes two files:
+
+- `state.json`:
+  `{"facts": {employee: {key: value}}, "claims": {employee: {key: [[event_id, amount_cents], ...]}}}`
+- `handled.log`: event IDs, one per line.
+
+In a directory you are given, `state.json` is either absent or complete, valid
+JSON. It is read as follows.
+
+6. **Old claims.** Each `[event_id, amount_cents]` entry is an `add` event that
+   has been delivered. The same entry may be listed more than once; it counts
+   once. A later delivery of that event is a repeat, and a later `void` of it
+   cancels it.
+7. **Old values.** The previous version did not store versions. Treat each entry
+   in `facts` as a `set` with version 0, so any `set` or `retract` delivered to
+   the fixed version replaces it.
+8. **The old log is not proof.** The previous version wrote an ID to
+   `handled.log` before saving the data, so a listed event may never have been
+   stored. An event delivered to the fixed version must take effect even if its
+   ID is in that log.
+
+So after takeover, results are determined only by the contents of `state.json`
+and the events delivered to the fixed version. For example, a claim that the
+previous version cancelled is absent from `state.json`; if that `add` is
+delivered again without its `void`, it counts.
+
+`get` must give these results even before the first `ingest` by the fixed
+version, and rule 5 also applies to that first `ingest`.
+
+## Limits
+
 Only one `ingest` runs at a time. Power loss is out of scope: only the process is
 killed, not the machine.

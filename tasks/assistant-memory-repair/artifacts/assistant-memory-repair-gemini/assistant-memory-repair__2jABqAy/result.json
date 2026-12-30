@@ -1,0 +1,111 @@
+{
+    "id": "44c84f65-89ca-496b-8e75-a02170d550e3",
+    "task_name": "cs329z/assistant-memory-repair",
+    "trial_name": "assistant-memory-repair__2jABqAy",
+    "trial_uri": "file:///Users/luke/Code/assignment2-evals-personal/tasks/assistant-memory-repair/artifacts/assistant-memory-repair-gemini/assistant-memory-repair__2jABqAy",
+    "task_id": {
+        "path": "tasks/assistant-memory-repair"
+    },
+    "source": null,
+    "task_checksum": "8c7411b8f11b27970de767aa8daf9a6cbbe14546df987250444fddea6e5f135a",
+    "config": {
+        "task": {
+            "path": "tasks/assistant-memory-repair",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "assistant-memory-repair__2jABqAy",
+        "trials_dir": "tasks/assistant-memory-repair/artifacts/assistant-memory-repair-gemini",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "pinned_agent:MiniSweAgent",
+            "model_name": "gemini/gemini-3.8-flash",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "1eccc912-df4f-42cb-aab9-a2587569041e"
+    },
+    "agent_info": {
+        "name": "mini-swe-agent",
+        "version": "2.4.6",
+        "model_info": {
+            "name": "gemini-3.8-flash",
+            "provider": "gemini"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 826198,
+        "n_cache_tokens": 735576,
+        "n_output_tokens": 61702,
+        "cost_usd": 0.35451720000000003,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-12-30T02:58:39.536425Z",
+    "finished_at": "2026-12-30T03:06:43.570239Z",
+    "environment_setup": {
+        "started_at": "2026-12-30T02:58:39.553042Z",
+        "finished_at": "2026-12-30T02:58:41.706447Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-30T02:58:41.706512Z",
+        "finished_at": "2026-12-30T02:59:05.942658Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-30T02:59:05.942814Z",
+        "finished_at": "2026-12-30T03:06:13.498178Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-30T03:06:13.730095Z",
+        "finished_at": "2026-12-30T03:06:32.786526Z"
+    },
+    "step_results": null
+}

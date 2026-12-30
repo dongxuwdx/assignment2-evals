@@ -36,6 +36,18 @@ The motivation comes from `memory-corrected-number` in Assignment 1: after an em
 3. Results do not depend on event order or batching. A `void` may arrive before the `add` it cancels.
 4. `ingest` may be killed at any moment. `get` must still work afterwards, values for keys the interrupted file does not touch must be unchanged, and rerunning the same file must give the same result as an uninterrupted run.
 
+## Taking over state from the previous version (added after the first trial)
+
+The first version of the task was too easy: all three completed model attempts passed (the other two hit Docker errors). The fixed store must now also work on state directories written by the starting code.
+
+1. Each claim in the old `state.json` is a delivered `add`; repeated entries count once, and a later `void` cancels it.
+2. Each old fact counts as a `set` with version 0.
+3. The old `handled.log` is not proof that data was stored, so it must not cause an event to be ignored.
+4. After takeover, results depend only on the old `state.json` and newly delivered events.
+5. `get` works before the first new `ingest`, and the interruption rule covers that first `ingest`.
+
+The grader creates old state by running a copy of the starting code, then adds IDs to the log whose data was never saved.
+
 ## Defects in the starting code
 
 An older version arriving later overwrites a newer value; a duplicate `add` is counted twice; an early `void` is dropped; the state file is overwritten in place; an event is marked as processed before its data is written.
@@ -43,6 +55,7 @@ An older version arriving later overwrites a newer value; a duplicate `add` is c
 ## Grading
 
 - The grader holds a naive reference implementation. It generates event streams from fixed random seeds, shuffles and batches them, inserts duplicates, and compares the output of `get`.
+- The two interruption categories use one seed (the others use three) to stay within the 900-second verifier limit.
 - Crash tests: `strace` fault injection kills the process at the Nth disk-writing system call (for each N until the kill no longer triggers), then checks that `get` works and that a rerun gives the correct result. This does not depend on timing, or on whether the solution uses files or SQLite.
 - The reward is 0 or 1; every check must pass for 1. A fractional reward would give the starting code a non-zero score. The log lists results by category to support the report.
 

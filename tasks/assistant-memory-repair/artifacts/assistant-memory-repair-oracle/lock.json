@@ -1,20 +1,20 @@
 {
     "schema_version": 2,
-    "created_at": "2026-12-29T22:30:13.999369Z",
+    "created_at": "2026-12-30T02:14:49.609656Z",
     "harbor": {
         "version": "0.18.0",
         "is_editable": false
     },
-    "n_concurrent_trials": 1,
+    "n_concurrent_trials": 4,
     "retry": {
         "max_retries": 0,
         "exclude_exceptions": [
-            "AgentTimeoutError",
-            "ApiUsageLimitError",
-            "RewardFileEmptyError",
-            "VerifierOutputParseError",
             "VerifierTimeoutError",
-            "RewardFileNotFoundError"
+            "VerifierOutputParseError",
+            "RewardFileNotFoundError",
+            "ApiUsageLimitError",
+            "AgentTimeoutError",
+            "RewardFileEmptyError"
         ],
         "wait_multiplier": 1.0,
         "min_wait_sec": 1.0,
@@ -26,7 +26,7 @@
             "task": {
                 "name": "assistant-memory-repair",
                 "type": "local",
-                "digest": "sha256:64f3bdc195e856dde377614f123f7efef75a8facfd8d04daa185c0b2c86a3f90",
+                "digest": "sha256:14532b8f291ec85cc98e672af9f7429fbb3845faf487c5707281efbf775845d9",
                 "path": "tasks/assistant-memory-repair"
             },
             "install_only": false,

@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import legacy_store
+
 EMPLOYEES = ["E1042", "E2077", "E3310", "E4555"]
 FACT_KEYS = ["employee_id", "team", "manager"]
 CLAIM_KEYS = ["travel", "meals"]
@@ -177,25 +179,13 @@ def kill_points(work, base, path, syscalls):
     return [n for n, line in enumerate(calls, 1) if str(state) in line]
 
 
-def test_interruption(work, seed):
-    rng = random.Random(seed)
-    first = generate(rng, 30, "e")
-    second = generate(rng, 10, "f")
-    # Events from the first batch are redelivered, and some are voided later.
-    second += rng.sample(first, 4)
-    second += [{"event_id": "late-void", "type": "void",
-                "target": next(e["event_id"] for e in first if e["type"] == "add")}]
-    rng.shuffle(second)
-
-    base = work / "base"
-    ingest(write_events(work, "first.jsonl", first), base)
-    check(base, first)
+def kill_everywhere(work, base, before, second):
+    """Kill the ingest of `second` into a copy of `base`, which holds `before`."""
     path = write_events(work, "second.jsonl", second)
-
     voided = {e["target"] for e in second if e["type"] == "void"}
-    affected = {(e["employee"], e["key"]) for e in first + second
+    affected = {(e["employee"], e["key"]) for e in before + second
                 if "employee" in e and (e in second or e["event_id"] in voided)}
-    untouched = set(expected(first)) - affected
+    untouched = set(expected(before)) - affected
 
     for syscalls in SYSCALLS:
         found = kill_points(work, base, path, syscalls)
@@ -209,9 +199,90 @@ def test_interruption(work, seed):
                       "-e", f"inject={syscalls}:signal=SIGKILL:when={n}"]
             run(["ingest", str(path), "--state", str(state)], prefix)
             when = f"after a kill at {syscalls.split(',')[0]} #{n}: "
-            check(state, first, untouched, when, others_must_run=True)
+            check(state, before, untouched, when, others_must_run=True)
             ingest(path, state)
-            check(state, first + second, when=when + "then rerun: ")
+            check(state, before + second, when=when + "then rerun: ")
+
+
+def test_interruption(work, seed):
+    rng = random.Random(seed)
+    first = generate(rng, 30, "e")
+    second = generate(rng, 10, "f")
+    # Events from the first batch are redelivered, and some are voided later.
+    second += rng.sample(first, 4)
+    second += [{"event_id": "late-void", "type": "void",
+                "target": next(e["event_id"] for e in first if e["type"] == "add")}]
+    rng.shuffle(second)
+
+    base = work / "base"
+    ingest(write_events(work, "first.jsonl", first), base)
+    check(base, first)
+    kill_everywhere(work, base, first, second)
+
+
+# --- state written by the previous version -----------------------------------
+
+def inherited(work, rng, size):
+    """Run the previous version, then return its directory, what that directory
+    means under SPEC.md, the events it was sent and the ones it only logged."""
+    base = work / "base"
+    sent = generate(rng, size, "g")
+    rng.shuffle(sent)
+    for i, batch in enumerate(split(rng, sent, 3)):
+        # Repeats within one file are what the previous version double-counts.
+        batch = batch + rng.sample(batch, len(batch) // 4)
+        legacy_store.ingest(write_events(work, f"old{i}.jsonl", batch), base)
+
+    # Logged, but killed before the data was saved.
+    lost = generate(rng, 12, "h", voids=False)
+    with open(base / "handled.log", "a") as log:
+        log.writelines(e["event_id"] + "\n" for e in lost)
+
+    state = json.loads((base / "state.json").read_text())
+    meaning = [{"event_id": f"old:{emp}:{key}", "type": "set", "employee": emp,
+                "key": key, "value": value, "version": 0}
+               for emp, keys in state["facts"].items() for key, value in keys.items()]
+    meaning += [{"event_id": event_id, "type": "add", "employee": emp, "key": key,
+                 "amount_cents": amount}
+                for emp, keys in state["claims"].items()
+                for key, claims in keys.items() for event_id, amount in claims]
+    return base, meaning, sent, lost
+
+
+def later_events(rng, meaning, sent, lost, size):
+    """What the fixed version receives: new events, repeats, lost events and
+    voids of claims inherited from the previous version."""
+    events = generate(rng, size, "i", voids=False)
+    events += rng.sample(sent, len(sent) // 4) + lost
+    claims = sorted({e["event_id"] for e in meaning if e["type"] == "add"})
+    events += [{"event_id": f"takeover-void{i}", "type": "void", "target": target}
+               for i, target in enumerate(rng.sample(claims, min(3, len(claims))))]
+    rng.shuffle(events)
+    return events
+
+
+def test_takeover_read(work, seed):
+    base, meaning, _, _ = inherited(work, random.Random(seed), 50)
+    check(base, meaning)
+
+
+def test_takeover_ingest(work, seed):
+    rng = random.Random(seed)
+    base, meaning, sent, lost = inherited(work, rng, 50)
+    seen = list(meaning)
+    for i, batch in enumerate(split(rng, later_events(rng, meaning, sent, lost, 30), 3)):
+        ingest(write_events(work, f"new{i}.jsonl", batch), base)
+        seen += batch
+        check(base, seen)
+
+
+def test_takeover_interruption(work, seed):
+    rng = random.Random(seed)
+    base, meaning, sent, lost = inherited(work, rng, 30)
+    second = later_events(rng, meaning, sent, lost, 8)
+    # No `get` runs on `base` itself, so the first use of the fixed version is
+    # the ingest that gets killed.
+    kill_everywhere(work, base, meaning, second)
 
 
 def injection_works():
@@ -229,11 +300,14 @@ def main():
         print("VERIFIER ERROR: strace cannot inject faults here (for example under CPU emulation).")
         return 2
     tests = [test_empty_state, test_in_order, test_versions_and_order, test_duplicates,
-             test_voids, test_interruption]
+             test_voids, test_interruption, test_takeover_read, test_takeover_ingest,
+             test_takeover_interruption]
     failed = 0
     for test in tests:
         try:
-            for seed in (11, 23, 47):
+            # Each interruption check kills and reruns ingest hundreds of times.
+            seeds = (11,) if "interruption" in test.__name__ else (11, 23, 47)
+            for seed in seeds:
                 with tempfile.TemporaryDirectory() as work:
                     test(Path(work), seed)
             print(f"PASS {test.__name__}", flush=True)

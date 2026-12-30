@@ -1,7 +1,6 @@
 {
     "job_name": "assistant-memory-repair-oracle",
     "jobs_dir": "tasks/assistant-memory-repair/artifacts",
-    "n_concurrent_trials": 1,
     "tasks": [
         {
             "path": "tasks/assistant-memory-repair"

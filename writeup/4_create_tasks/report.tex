@@ -4,52 +4,54 @@
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\titlespacing*{\subsection}{0pt}{0.9ex}{0.2ex}
+\titlespacing*{\section}{0pt}{0pt}{0.6ex}
 
 \begin{document}
+\small
+\setlength{\parskip}{2pt}
 
-\section*{Task ID: \underline{\hspace{0.62\linewidth}}}
+\section*{Task ID: \code{assistant-memory-repair}}
 
 \subsection*{Description}
-Describe the task, the capability it measures, its environment, and the initial assets provided to the agent.
-
-\vspace{1.1in}
+The agent repairs \code{memstore}, the memory store of an internal employee assistant, which keeps attributes (ID, team, manager) and expense totals. It measures whether an agent can make a stateful program stay correct under corrections, repeated and reordered delivery, process crashes, and a takeover of the data written by the faulty version. The idea comes from a failure in my Assignment 1 agent, where a corrected employee ID was answered with the old value.
+\par \textbf{Environment:} Python 3.12 (image pinned by digest), standard library only, plus \code{strace} for grading.
+\textbf{Initial assets:} the faulty package, a complete specification (\code{SPEC.md}, eight rules), a README with two reported symptoms, and a sample event file. No grading tests.
 
 \subsection*{Construction}
-Explain how you constructed the task and which verification techniques you used.
-
-\vspace{1.1in}
+The starting code has planted defects: stale versions overwrite newer ones, repeated claims are counted twice, early cancellations are lost, state is overwritten in place, and events are logged as handled before they are saved. The oracle stores each event once by ID in SQLite, derives answers when read, and treats the old state file as read-only input.
+\par The verifier compares \code{get} with a naive reference model over seeded random event streams, in nine categories. For crashes, \code{strace} sends SIGKILL at chosen system calls that touch the state directory (sampled when there are many), then checks reads and a rerun. Old state is produced by running a copy of the faulty version. The reward is 1 only if all categories pass.
+\par \textbf{Validation:} the oracle and a differently designed solution (one JSON file, atomic rename) pass 9/9. Rejected: the starting code (2/9), ignoring old data (6/9), trusting the old log (7/9), and a non-atomic migration (7/9). Through Harbor, the oracle scores 1 and the \code{nop} agent 0.
+\par \textbf{Limitation:} fault injection does not work under x86 emulation on Apple Silicon; the verifier detects this and raises an error instead of scoring. I have not tested it on native x86.
 
 \subsection*{Outcomes}
-
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.1}
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccccc}
   \toprule
   Metric & Attempt 1 & Attempt 2 & Attempt 3 & Attempt 4 & Attempt 5 \\
   \midrule
-  Verifier reward & & & & & \\
-  Wall-clock time & & & & & \\
-  Tokens or cost & & & & & \\
+  Verifier reward & 1 & 1 & 1 & 1 & 1 \\
+  Wall-clock time & 9m18s & 7m56s & 9m31s & 8m04s & 7m42s \\
+  Cost (USD) & 0.46 & 0.37 & 0.39 & 0.35 & 0.37 \\
+  Input tokens & 1.05M & 0.78M & 0.80M & 0.83M & 0.81M \\
   \bottomrule
 \end{tabularx}
 \end{center}
-
-Summarize the most informative success, failure, or difference between models.
-
-\vspace{0.65in}
+Gemini 3.8 Flash with mini-SWE-agent passed all five attempts (9/9 categories each, \$1.94 in total), so the task is \textbf{not difficult} for this model. All five reached the same design: keep the state in one JSON file, replace it atomically with \code{os.replace}, and convert the old file on takeover without relying on the old log. Each also ran its own kill tests before finishing.
+\par An earlier version without the takeover rules also passed in all three completed attempts (two others ended in Docker errors; records in \code{docs/trials/}). Adding the takeover requirement did not change the result. My interpretation is that once every behavior is written down, the work reduces to familiar patterns (deduplication by ID and atomic replacement). The hard part of real memory bugs, deciding what the correct behavior should be, is removed by the specification that makes grading fair.
 
 \subsection*{Self-assessment}
-
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{0.25\linewidth}p{0.15\linewidth}X}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{0.25\linewidth}p{0.13\linewidth}X}
   \toprule
   Axis & Rating (1--5) & Brief justification \\
   \midrule
-  Reproducibility & & \\
-  Capability & & \\
-  Task--verifier fidelity & & \\
-  Difficulty & & \\
+  Reproducibility & 4 & Pinned image and seeds; native x86 untested. \\
+  Capability & 4 & A common production problem that needs exploring, editing and testing. \\
+  Task--verifier fidelity & 4 & Checked behaviors are specified; random and kill-point sampling is not exhaustive. \\
+  Difficulty & 1 & Five of five attempts succeeded. \\
   \bottomrule
 \end{tabularx}
 \end{center}
